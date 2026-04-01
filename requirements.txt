@@ -1,0 +1,16 @@
+numpy
+scipy
+nibabel
+tqdm
+einops
+SimpleITK
+matplotlib
+plotly
+
+torch
+torchvision
+
+monai
+thop
+
+nnunetv2
