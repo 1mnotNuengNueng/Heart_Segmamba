@@ -26,6 +26,8 @@ def evaluate_predictions(model_name: str, split: str = "test") -> Dict[str, obje
     case_metrics: Dict[str, object] = {}
     mean_dice_values: List[float] = []
     mean_hd95_values: List[float] = []
+    mean_ap50_values: List[float] = []
+    mean_ap50_95_values: List[float] = []
 
     for pred_path in sorted(pred_dir.glob("*.nii.gz")):
         case_id = _case_id_from_prediction_path(pred_path)
@@ -38,6 +40,8 @@ def evaluate_predictions(model_name: str, split: str = "test") -> Dict[str, obje
         case_metrics[case_id] = metrics
         mean_dice_values.append(float(metrics["mean_dice"]))
         mean_hd95_values.append(float(metrics["mean_hd95"]))
+        mean_ap50_values.append(float(metrics.get("mean_ap50", 0.0)))
+        mean_ap50_95_values.append(float(metrics.get("mean_ap50_95", 0.0)))
 
     summary = {
         "model": model_name,
@@ -45,6 +49,8 @@ def evaluate_predictions(model_name: str, split: str = "test") -> Dict[str, obje
         "num_cases": len(case_metrics),
         "mean_dice": float(np.mean(mean_dice_values)) if mean_dice_values else 0.0,
         "mean_hd95": float(np.mean(mean_hd95_values)) if mean_hd95_values else 0.0,
+        "mean_ap50": float(np.mean(mean_ap50_values)) if mean_ap50_values else 0.0,
+        "mean_ap50_95": float(np.mean(mean_ap50_95_values)) if mean_ap50_95_values else 0.0,
         "cases": case_metrics,
         "challenge_metrics": evaluate_acdc_challenge_from_prediction_dir(pred_dir),
     }
